@@ -1,7 +1,7 @@
 import { createCliRenderer, TextAttributes } from "@opentui/core";
 import { createRoot } from "@opentui/react";
 import { Header } from "./components/Header";
-import { StatusBar } from "./components/StatusBar";
+import { InputBar } from "./components/InputBar";
 
 function App() {
   return (
@@ -14,7 +14,9 @@ function App() {
       gap={2}
     >
       <Header />
-      <StatusBar />
+      <box width="100%" maxWidth={78} paddingX={2}>
+        <InputBar onSubmit={() => {}} />
+      </box>
     </box>
   );
 }
