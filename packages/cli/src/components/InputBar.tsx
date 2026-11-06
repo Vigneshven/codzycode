@@ -1,4 +1,5 @@
 import { EmptyBorder } from "./Border";
+import { CommandMenu } from "./command_menu";
 import { StatusBar } from "./StatusBar";
 import type { KeyBinding } from "@opentui/core";
 
@@ -36,6 +37,18 @@ export function InputBar({ onSubmit, disabled = false }: Props) {
           width="100%"
           gap={1}
         >
+          {true && (
+            <box
+              position="absolute"
+              bottom="100%"
+              width="100%"
+              backgroundColor="#1A1A24"
+              left={0}
+              zIndex={10}
+            >
+              <CommandMenu query="" />
+            </box>
+          )}
           <textarea
             focused={!disabled}
             keyBindings={TEXT_AREA_KEY_BINDING}
