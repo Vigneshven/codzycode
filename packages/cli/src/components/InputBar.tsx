@@ -34,18 +34,38 @@ export function InputBar({ onSubmit, disabled = false }: Props) {
     setSelectedIndex,
   } = useCommandMenu();
 
-  const handleCommandExecute = useCallback((index: number) => {
-    const command = resolveCommand(index);
-    handleCommand(command);
-    return;
-  }, []);
+  const handleCommand = useCallback(
+    (command: Command | undefined) => {
+      const textarea = textareaRef.current;
+      if (!textarea || !command) return;
+
+      textarea.setText("");
+
+      if (command.action) {
+        command.action({
+          exit: () => renderer.destroy(),
+        });
+      } else {
+        textarea.insertText(command.value + "");
+      }
+    },
+    [renderer],
+  );
+
+  const handleCommandExecute = useCallback(
+    (index: number) => {
+      const command = resolveCommand(index);
+      handleCommand(command);
+    },
+    [handleCommand, resolveCommand],
+  );
 
   const handleTextareaContentChange = useCallback(() => {
     const textarea = textareaRef.current;
     if (!textarea) return;
 
     handleContentChange(textarea.plainText);
-  }, []);
+  }, [handleContentChange]);
 
   useEffect(() => {
     const textarea = textareaRef.current;
@@ -68,24 +88,6 @@ export function InputBar({ onSubmit, disabled = false }: Props) {
     onSubmit(text);
     textarea.setText("");
   }, [disabled, onSubmit]);
-
-  const handleCommand = useCallback(
-    (command: Command | undefined) => {
-      const textarea = textareaRef.current;
-      if (!textarea || !command) return;
-
-      textarea.setText("");
-
-      if (command.action) {
-        command.action({
-          exit: () => renderer.destroy(),
-        });
-      } else {
-        textarea.insertText(command.value + "");
-      }
-    },
-    [renderer],
-  );
 
   onSubmitRef.current = () => {
     if (disabled) return;

@@ -17,7 +17,7 @@ export const COMMANDS: Command[] = [
     value: "/models",
   },
   {
-    name: "Sessions",
+    name: "sessions",
     description: "Browse past sessions",
     value: "/sessions",
   },

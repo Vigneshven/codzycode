@@ -78,7 +78,7 @@ export function useCommandMenu(): UseCommandMenuReturn {
         if (filteredCommand.length === 0) {
           return 0;
         }
-        const newIndex = Math.min((filteredCommand.length - 1, i + 1));
+        const newIndex = Math.min(filteredCommand.length - 1, i + 1);
         const scrollbar = scrollRef.current;
 
         if (scrollbar) {
