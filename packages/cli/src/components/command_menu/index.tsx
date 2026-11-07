@@ -54,6 +54,11 @@ export function CommandMenu({
                 /{cmd.name}
               </text>
             </box>
+            <box flexGrow={1} flexShrink={0} overflow="hidden">
+              <text selectable={false} fg={isSelected ? "black" : "gray"}>
+                {cmd.description}
+              </text>
+            </box>
           </box>
         );
       })}

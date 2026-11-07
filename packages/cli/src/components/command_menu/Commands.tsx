@@ -7,6 +7,41 @@ export const COMMANDS: Command[] = [
     value: "/new",
   },
   {
+    name: "agents",
+    description: "Switch Agents",
+    value: "/agents",
+  },
+  {
+    name: "models",
+    description: "Select AI Model for generation",
+    value: "/models",
+  },
+  {
+    name: "Sessions",
+    description: "Browse past sessions",
+    value: "/sessions",
+  },
+  {
+    name: "theme",
+    description: "Change color theme",
+    value: "/theme",
+  },
+  {
+    name: "logout",
+    description: "Sign out of your account",
+    value: "/logout",
+  },
+  {
+    name: "upgrade",
+    description: "Buy more credits",
+    value: "/upgrade",
+  },
+  {
+    name: "usage",
+    description: "Open billing portal in your browser",
+    value: "/usage",
+  },
+  {
     name: "exit",
     description: "Exit the application",
     value: "/exit",
