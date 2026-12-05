@@ -6,6 +6,10 @@ import { TextareaRenderable, type KeyBinding } from "@opentui/core";
 import { useRenderer } from "@opentui/react";
 import { useCommandMenu } from "./command_menu/Use_Command_Menu";
 import type { Command } from "./command_menu/type";
+import { useToast } from "../provider/toast";
+import { useKeyboardLayer } from "../provider/keyboard-layer";
+import { useDialog } from "../provider/dialog";
+import { useTheme } from "../provider/theme";
 
 type Props = {
   onSubmit: (text: string) => void;
@@ -23,6 +27,10 @@ export function InputBar({ onSubmit, disabled = false }: Props) {
   const textareaRef = useRef<TextareaRenderable>(null);
   const onSubmitRef = useRef<() => void>(() => {});
   const renderer = useRenderer();
+  const toast = useToast();
+  const dialog = useDialog();
+  const { isTopLayer, setResponder } = useKeyboardLayer();
+  const { colors } = useTheme();
 
   const {
     showCommandMenu,
@@ -44,12 +52,14 @@ export function InputBar({ onSubmit, disabled = false }: Props) {
       if (command.action) {
         command.action({
           exit: () => renderer.destroy(),
+          toast,
+          dialog,
         });
       } else {
         textarea.insertText(command.value + "");
       }
     },
-    [renderer],
+    [renderer, toast, dialog],
   );
 
   const handleCommandExecute = useCallback(
@@ -100,11 +110,26 @@ export function InputBar({ onSubmit, disabled = false }: Props) {
     handleSubmit();
   };
 
+  useEffect(() => {
+    setResponder("base", () => {
+      if (disabled) return false;
+
+      const textarea = textareaRef.current;
+      if (textarea && textarea.plainText.length > 0) {
+        textarea.setText("");
+        return true;
+      }
+      return false;
+    });
+
+    return () => setResponder("base", null);
+  }, [disabled, setResponder]);
+
   return (
     <box width="100%" alignItems="center">
       <box
         border={["left"]}
-        borderColor="cyan"
+        borderColor={colors.primary}
         width="100%"
         customBorderChars={{
           ...EmptyBorder,
@@ -117,7 +142,7 @@ export function InputBar({ onSubmit, disabled = false }: Props) {
           justifyContent="center"
           paddingX={2}
           paddingY={1}
-          backgroundColor="#1A1A24"
+          backgroundColor={colors.surface}
           width="100%"
           gap={1}
         >
@@ -126,7 +151,7 @@ export function InputBar({ onSubmit, disabled = false }: Props) {
               position="absolute"
               bottom="100%"
               width="100%"
-              backgroundColor="#1A1A24"
+              backgroundColor={colors.surface}
               left={0}
               zIndex={10}
             >
@@ -141,7 +166,7 @@ export function InputBar({ onSubmit, disabled = false }: Props) {
           )}
           <textarea
             ref={textareaRef}
-            focused={!disabled}
+            focused={!disabled && (isTopLayer("base") || isTopLayer("command"))}
             keyBindings={TEXT_AREA_KEY_BINDING}
             onContentChange={handleTextareaContentChange}
             placeholder={`Ask anything you need...`}
