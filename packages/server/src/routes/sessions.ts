@@ -2,7 +2,7 @@ import z from "zod";
 import { findSupportedChatModel } from "@codzycode/shared";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
-import { db } from "@codzycode/database";
+import { db } from "@codzycode/database/client";
 import { Role, Mode, MessageStatus } from "@codzycode/database/enums";
 
 const createSessionSchema = z.object({
