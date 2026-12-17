@@ -125,7 +125,7 @@ export function useChat(sessionId: string, initialMessage: Message[]) {
         },
       ]);
     },
-    [],
+    [updatedMessages],
   );
 
   const clearStream = useCallback(
