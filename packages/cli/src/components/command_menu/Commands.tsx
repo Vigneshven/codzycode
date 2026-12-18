@@ -1,4 +1,10 @@
-import { ThemeDialogContent } from "../dialogs/theme_dialog";
+import { SUPPORTED_CHAT_MODELS } from "@codzycode/shared";
+import {
+  AgentsDialogContent,
+  ModelsDialogContent,
+  SessionsDialogContent,
+  ThemeDialogContent,
+} from "../dialogs";
 import type { Command } from "./type";
 
 export const COMMANDS: Command[] = [
@@ -7,7 +13,7 @@ export const COMMANDS: Command[] = [
     description: "Start a new Conversion",
     value: "/new",
     action: (ctx) => {
-      ctx.toast.show({ message: "Starting a new conversion...." });
+      ctx.navigate("/");
     },
   },
   {
@@ -16,8 +22,13 @@ export const COMMANDS: Command[] = [
     value: "/agents",
     action: (ctx) => {
       ctx.dialog.open({
-        title: "Select Mode",
-        children: <text>Agent Selection coming soon...</text>,
+        title: "Select Agents",
+        children: (
+          <AgentsDialogContent
+            currentMode={ctx.mode}
+            onSelectMode={ctx.setMode}
+          />
+        ),
       });
     },
   },
@@ -28,7 +39,12 @@ export const COMMANDS: Command[] = [
     action: (ctx) => {
       ctx.dialog.open({
         title: "Select Model",
-        children: <text>Model Selection coming soon...</text>,
+        children: (
+          <ModelsDialogContent
+            models={SUPPORTED_CHAT_MODELS.map((model) => model.id)}
+            onSelectModel={ctx.setModel}
+          />
+        ),
       });
     },
   },
@@ -37,7 +53,10 @@ export const COMMANDS: Command[] = [
     description: "Browse past sessions",
     value: "/sessions",
     action: (ctx) => {
-      ctx.toast.show({ message: "Loading sessions...." });
+      ctx.dialog.open({
+        title: "Sessions",
+        children: <SessionsDialogContent />,
+      });
     },
   },
   {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTheme } from "../provider/theme";
+import { Mode } from "@codzycode/database/enums";
 
 const FRAMES = [
   "▰▱▱▱▱▱▱",
@@ -14,8 +15,13 @@ const FRAMES = [
 
 const INTERVAL = 80;
 
-export function Spinner() {
+type Props = {
+  mode?: Mode;
+};
+
+export function Spinner({ mode = Mode.BUILD }: Props) {
   const { colors } = useTheme();
+  const activeColor = mode === Mode.PLAN ? colors.planMode : colors.primary;
   const [frame, setFrame] = useState(0);
 
   useEffect(() => {
@@ -25,5 +31,5 @@ export function Spinner() {
     return () => clearInterval(id);
   }, []);
 
-  return <text fg={colors.primary}>{FRAMES[frame]}</text>;
+  return <text fg={activeColor}>{FRAMES[frame]}</text>;
 }

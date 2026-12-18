@@ -4,6 +4,7 @@ import { KeyboardLayerProvider } from "../provider/keyboard-layer";
 import { ThemeProvider } from "../provider/theme";
 import { ToastProvider } from "../provider/toast";
 import { ThemeRoot } from "./theme_root";
+import { PromptConfigProvider } from "../provider/promptConfig";
 
 export function RootLayout() {
   return (
@@ -11,9 +12,11 @@ export function RootLayout() {
       <ToastProvider>
         <KeyboardLayerProvider>
           <DialogProvider>
-            <ThemeRoot>
-              <Outlet />
-            </ThemeRoot>
+            <PromptConfigProvider>
+              <ThemeRoot>
+                <Outlet />
+              </ThemeRoot>
+            </PromptConfigProvider>
           </DialogProvider>
         </KeyboardLayerProvider>
       </ToastProvider>
