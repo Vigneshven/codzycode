@@ -10,14 +10,12 @@ import { useToast } from "../provider/toast";
 import { useEffect, useMemo, useState } from "react";
 import { getErrorMessage } from "../../lib/http_errors";
 import { useChat, type Message } from "../hooks/useChat";
-import {
-  DEFAULT_CHAT_MODEL_ID,
-  type SupportedChatModelId,
-} from "@codzycode/shared";
+import { type SupportedChatModelId } from "@codzycode/shared";
 import prettyMilliseconds from "pretty-ms";
 import { MessageStatus } from "@codzycode/database";
 import { useKeyboardLayer } from "../provider/keyboard-layer";
 import { useKeyboard } from "@opentui/react";
+import { usePromptConfig } from "../provider/promptConfig";
 
 type SessionData = InferResponseType<
   (typeof apiClient.sessions)[":id"]["$get"],
@@ -83,6 +81,7 @@ function ChatMessage({ msg }: { msg: Message }) {
 function SessionChat({ session }: { session: SessionData }) {
   const [initialMessages] = useState(() => mapDbMessages(session.messages));
   const { isTopLayer } = useKeyboardLayer();
+  const { mode, model } = usePromptConfig();
   const { messages, streaming, submit, abort, interrupt } = useChat(
     session.id,
     initialMessages,
@@ -105,9 +104,7 @@ function SessionChat({ session }: { session: SessionData }) {
 
   return (
     <SessionShell
-      onSubmit={(text) =>
-        submit({ userText: text, mode: "BUILD", model: DEFAULT_CHAT_MODEL_ID })
-      }
+      onSubmit={(text) => submit({ userText: text, mode, model })}
       loading={streaming.status === "streaming"}
       interruptable={streaming.status === "streaming"}
     >

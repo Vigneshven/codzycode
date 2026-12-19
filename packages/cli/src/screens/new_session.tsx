@@ -4,9 +4,9 @@ import { SessionShell } from "../components/Session_shell";
 import z from "zod";
 import { useToast } from "../provider/toast";
 import { apiClient } from "../../lib/api_client";
-import { DEFAULT_CHAT_MODEL_ID } from "@codzycode/shared";
 import { getErrorMessage } from "../../lib/http_errors";
 import { UserMessage } from "../components/messages/user_message";
+import { usePromptConfig } from "../provider/promptConfig";
 
 const newSessionStateSchema = z.object({
   message: z.string(),
@@ -16,6 +16,7 @@ export function NewSession() {
   const navigate = useNavigate();
   const location = useLocation();
   const toast = useToast();
+  const { mode, model } = usePromptConfig();
   const hasStartedRef = useRef(false);
 
   const state = useMemo(() => {
@@ -44,8 +45,8 @@ export function NewSession() {
             initialMessage: {
               role: "USER",
               content: state.message,
-              mode: "BUILD",
-              model: DEFAULT_CHAT_MODEL_ID,
+              mode,
+              model,
             },
           },
         });
@@ -73,7 +74,7 @@ export function NewSession() {
     return () => {
       ignore = true;
     };
-  }, [state, navigate, toast]);
+  }, [state, navigate, toast, mode, model]);
 
   if (!state) return null;
 
