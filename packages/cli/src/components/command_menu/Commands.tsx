@@ -41,7 +41,7 @@ export const COMMANDS: Command[] = [
         title: "Select Model",
         children: (
           <ModelsDialogContent
-            models={SUPPORTED_CHAT_MODELS.map((model) => model.id)}
+            models={[...SUPPORTED_CHAT_MODELS]}
             onSelectModel={ctx.setModel}
           />
         ),
