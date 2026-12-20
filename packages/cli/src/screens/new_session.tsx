@@ -6,17 +6,18 @@ import { useToast } from "../provider/toast";
 import { apiClient } from "../../lib/api_client";
 import { getErrorMessage } from "../../lib/http_errors";
 import { UserMessage } from "../components/messages/user_message";
-import { usePromptConfig } from "../provider/promptConfig";
+import { Mode } from "@codzycode/database/enums";
 
 const newSessionStateSchema = z.object({
   message: z.string(),
+  mode: z.enum(Mode),
+  model: z.string(),
 });
 
 export function NewSession() {
   const navigate = useNavigate();
   const location = useLocation();
   const toast = useToast();
-  const { mode, model } = usePromptConfig();
   const hasStartedRef = useRef(false);
 
   const state = useMemo(() => {
@@ -45,8 +46,8 @@ export function NewSession() {
             initialMessage: {
               role: "USER",
               content: state.message,
-              mode,
-              model,
+              mode: state.mode,
+              model: state.model,
             },
           },
         });
@@ -74,13 +75,13 @@ export function NewSession() {
     return () => {
       ignore = true;
     };
-  }, [state, navigate, toast, mode, model]);
+  }, [state, navigate, toast]);
 
   if (!state) return null;
 
   return (
     <SessionShell onSubmit={() => {}} inputDisabled loading>
-      <UserMessage message={state.message} />
+      <UserMessage message={state.message} mode={state.mode} />
     </SessionShell>
   );
 }
