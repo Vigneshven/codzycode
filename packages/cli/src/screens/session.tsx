@@ -9,8 +9,15 @@ import { useLocation, useNavigate, useParams } from "react-router";
 import { useToast } from "../provider/toast";
 import { useEffect, useMemo, useState } from "react";
 import { getErrorMessage } from "../../lib/http_errors";
-import { useChat, type Message } from "../hooks/useChat";
-import { type SupportedChatModelId } from "@codzycode/shared";
+import {
+  useChat,
+  type ClientMessagePart,
+  type Message,
+} from "../hooks/useChat";
+import {
+  messagePartsSchema,
+  type SupportedChatModelId,
+} from "@codzycode/shared";
 import prettyMilliseconds from "pretty-ms";
 import { MessageStatus } from "@codzycode/database";
 import { useKeyboardLayer } from "../provider/keyboard-layer";
@@ -42,13 +49,21 @@ function mapDbMessages(dbMessages: SessionData["messages"]): Message[] {
         model: m.model as SupportedChatModelId,
       };
     }
+
+    const parsedParts =
+      m.parts == null ? null : messagePartsSchema.safeParse(m.parts);
+    const parts: ClientMessagePart[] = parsedParts?.success
+      ? parsedParts.data.map((p) =>
+          p.type === "tool-call" ? { ...p, status: "done" } : p,
+        )
+      : [];
     return {
       id: m.id,
       role: "assistant",
       content: m.content,
       mode: m.mode,
       model: m.model as SupportedChatModelId,
-      parts: [{ type: "text", text: m.content }],
+      parts,
       ...(m.duration != null
         ? { duration: prettyMilliseconds(m.duration * 1000) }
         : {}),
@@ -59,7 +74,7 @@ function mapDbMessages(dbMessages: SessionData["messages"]): Message[] {
 
 function ChatMessage({ msg }: { msg: Message }) {
   if (msg.role === "user") {
-    return <UserMessage message={msg.content} />;
+    return <UserMessage message={msg.content} mode={msg.mode} />;
   }
 
   if (msg.role === "error") {
@@ -80,8 +95,8 @@ function ChatMessage({ msg }: { msg: Message }) {
 
 function SessionChat({ session }: { session: SessionData }) {
   const [initialMessages] = useState(() => mapDbMessages(session.messages));
-  const { isTopLayer } = useKeyboardLayer();
   const { mode, model } = usePromptConfig();
+  const { isTopLayer } = useKeyboardLayer();
   const { messages, streaming, submit, abort, interrupt } = useChat(
     session.id,
     initialMessages,

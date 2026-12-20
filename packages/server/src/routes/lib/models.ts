@@ -8,6 +8,7 @@ import {
   type SupportedChatModelId,
   type SupportedProvider,
 } from "@codzycode/shared";
+import type { ProviderOptions } from "@ai-sdk/provider-utils";
 import type { LanguageModel } from "ai";
 
 const cloudflare = createOpenAI({
@@ -19,8 +20,6 @@ type AnthropicModelId = Extract<
   SupportedChatModel,
   { provider: "anthropic" }
 >["id"];
-
-type OpenAIModelId = Extract<SupportedChatModel, { provider: "openai" }>["id"];
 
 type GoogleAIModelId = Extract<
   SupportedChatModel,
@@ -38,6 +37,80 @@ export type ResolvedModel = {
   model: LanguageModel;
   provider: SupportedProvider;
   modelId: SupportedChatModelId;
+  providerOptions?: ProviderOptions;
+};
+
+const ANTHROPIC_PROVIDER_OPTIONS: Partial<
+  Record<AnthropicModelId, ProviderOptions>
+> = {
+  "claude-opus-4-6": {
+    anthropic: {
+      thinking: {
+        type: "enabled",
+        budgetTokens: 1000,
+      },
+    },
+  },
+  "claude-sonnet-4-6": {
+    anthropic: {
+      thinking: {
+        type: "enabled",
+        budgetTokens: 1000,
+      },
+    },
+  },
+};
+
+const GOOGLE_PROVIDER_OPTIONS: Partial<
+  Record<GoogleAIModelId, ProviderOptions>
+> = {
+  "gemini-4-hydrogen": {
+    google: {
+      thinkingConfig: {
+        includeThoughts: true,
+        thinkingLevel: "high",
+      },
+    },
+  },
+  "gemini-3.8-flash": {
+    google: {
+      thinkingConfig: {
+        includeThoughts: true,
+        thinkingLevel: "low",
+      },
+    },
+  },
+  "gemini-3.5-flash-lite": {
+    google: {
+      thinkingConfig: {
+        includeThoughts: true,
+        thinkingLevel: "minimal",
+      },
+    },
+  },
+  "gemini-3.1-flash-lite": {
+    google: {
+      thinkingConfig: {
+        includeThoughts: true,
+        thinkingLevel: "minimal",
+      },
+    },
+  },
+};
+
+const GROQ_PROVIDER_OPTIONS: Partial<Record<GroqModelId, ProviderOptions>> = {
+  "openai/gpt-oss-20b": {
+    groq: {
+      reasoningFormat: "parsed",
+    },
+  },
+};
+
+const CLOUDFLARE_PROVIDER_OPTIONS: Partial<
+  Record<CloudflareModelId, ProviderOptions>
+> = {
+  "@cf/zai-org/glm-4.7-flash": {},
+  "@cf/google/gemma-4-26b-a4b-it": {},
 };
 
 function assertUnsupportedProvider(provider: never): never {
@@ -49,14 +122,7 @@ function resolveAnthropicModel(modelId: AnthropicModelId): ResolvedModel {
     model: anthropic(modelId),
     provider: "anthropic",
     modelId,
-  };
-}
-
-function resolveOpenAIModel(modelId: OpenAIModelId): ResolvedModel {
-  return {
-    model: openai(modelId),
-    provider: "openai",
-    modelId,
+    providerOptions: ANTHROPIC_PROVIDER_OPTIONS[modelId],
   };
 }
 
@@ -65,6 +131,7 @@ function resolveGoogleAIModel(modelId: GoogleAIModelId): ResolvedModel {
     model: google(modelId),
     provider: "google",
     modelId,
+    providerOptions: GOOGLE_PROVIDER_OPTIONS[modelId],
   };
 }
 
@@ -73,6 +140,7 @@ function resolveGroqModel(modelId: GroqModelId): ResolvedModel {
     model: groq(modelId),
     provider: "groq",
     modelId,
+    providerOptions: GROQ_PROVIDER_OPTIONS[modelId],
   };
 }
 
@@ -81,6 +149,7 @@ function resolveCloudflareModel(modelId: CloudflareModelId): ResolvedModel {
     model: cloudflare.chat(modelId),
     provider: "cloudflare",
     modelId,
+    providerOptions: CLOUDFLARE_PROVIDER_OPTIONS[modelId],
   };
 }
 
