@@ -6,6 +6,8 @@ import {
   ThemeDialogContent,
 } from "../dialogs";
 import type { Command } from "./type";
+import { performLogin } from "../../../lib/oauth";
+import { clearAuth } from "../../../lib/auth";
 
 export const COMMANDS: Command[] = [
   {
@@ -71,10 +73,31 @@ export const COMMANDS: Command[] = [
     },
   },
   {
+    name: "login",
+    description: "Sign in with your broswer",
+    value: "/login",
+    action: async (ctx) => {
+      ctx.toast.show({ message: "Opening browser to sign in...." });
+
+      try {
+        await performLogin();
+        ctx.toast.show({ variant: "success", message: "Signed in" });
+      } catch (error) {
+        const message =
+          error instanceof Error
+            ? error.message
+            : "Sign in failed or timed out";
+
+        ctx.toast.show({ variant: "error", message });
+      }
+    },
+  },
+  {
     name: "logout",
     description: "Sign out of your account",
     value: "/logout",
     action: (ctx) => {
+      clearAuth();
       ctx.toast.show({ message: "Signed out...." });
     },
   },

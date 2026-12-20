@@ -17,6 +17,7 @@
     "@ai-sdk/openai": "^4.0.134",
     "@ai-sdk/provider": "^4.0.43",
     "@ai-sdk/provider-utils": "^5.0.96",
+    "@clerk/backend": "^3.41.0",
     "@codzycode/database": "workspace:*",
     "@codzycode/shared": "workspace:*",
     "@hono/zod-validator": "^0.9.1",
