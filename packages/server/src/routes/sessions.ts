@@ -1,10 +1,11 @@
 import z from "zod";
-import { findSupportedChatModel } from "@codzycode/shared";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { db } from "@codzycode/database/client";
 import { Role, Mode, MessageStatus } from "@codzycode/database/enums";
 import type { AuthenticatedEnv } from "../middleware/requireAuth";
+import { isSupportedChatModel } from "./lib/models";
+import { requireCreditsBalance } from "../middleware/requireCreditsBalance";
 
 const createSessionSchema = z.object({
   title: z.string(),
@@ -14,9 +15,7 @@ const createSessionSchema = z.object({
       role: z.enum(Role),
       content: z.string(),
       mode: z.enum(Mode),
-      model: z
-        .string()
-        .refine((id) => !!findSupportedChatModel(id), "Unsupported model"),
+      model: z.string().refine(isSupportedChatModel, "Unsupported model"),
     })
     .optional(),
 });
@@ -61,7 +60,7 @@ const app = new Hono<AuthenticatedEnv>()
     }
     return c.json(session);
   })
-  .post("/", createSessionValidator, async (c) => {
+  .post("/", requireCreditsBalance, createSessionValidator, async (c) => {
     const userId = c.get("userId");
     const { initialMessage, ...data } = c.req.valid("json");
 
