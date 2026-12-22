@@ -23,7 +23,7 @@ import { useDialog } from "../provider/dialog";
 import { useTheme } from "../provider/theme";
 import { useNavigate } from "react-router";
 import { usePromptConfig } from "../provider/promptConfig";
-import { Mode } from "@codzycode/database/enums";
+import { Mode } from "@codzycode/shared";
 import { isAbsolute, relative, resolve } from "node:path";
 import { readdir } from "node:fs/promises";
 

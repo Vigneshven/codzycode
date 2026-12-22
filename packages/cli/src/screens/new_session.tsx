@@ -6,11 +6,11 @@ import { useToast } from "../provider/toast";
 import { apiClient } from "../../lib/api_client";
 import { getErrorMessage } from "../../lib/http_errors";
 import { UserMessage } from "../components/messages/user_message";
-import { Mode } from "@codzycode/database/enums";
+import { Mode, modeSchema } from "@codzycode/shared";
 
 const newSessionStateSchema = z.object({
   message: z.string(),
-  mode: z.enum(Mode),
+  mode: modeSchema,
   model: z.string(),
 });
 
@@ -42,13 +42,6 @@ export function NewSession() {
         const res = await apiClient.sessions.$post({
           json: {
             title: state.message.slice(0, 100),
-            cwd: process.cwd(),
-            initialMessage: {
-              role: "USER",
-              content: state.message,
-              mode: state.mode,
-              model: state.model,
-            },
           },
         });
 
@@ -59,7 +52,7 @@ export function NewSession() {
         const session = await res.json();
         navigate(`/sessions/${session.id}`, {
           replace: true,
-          state: { session },
+          state: { session, initialPrompt: state },
         });
       } catch (error) {
         if (ignore) return;

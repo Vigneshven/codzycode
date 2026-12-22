@@ -1,15 +1,14 @@
-import type { Mode } from "@codzycode/database/enums";
+import type { ModeType, SupportedChatModelId } from "@codzycode/shared";
 import type { DialogContextValue } from "../../provider/dialog";
 import type { ToastContextValue } from "../../provider/toast";
-import type { SupportedChatModelId } from "@codzycode/shared";
 
 export type CommandContext = {
   exit: () => void;
   toast: ToastContextValue;
   dialog: DialogContextValue;
   navigate: (path: string) => void;
-  mode: Mode;
-  setMode: (mode: Mode) => void;
+  mode: ModeType;
+  setMode: (mode: ModeType) => void;
   setModel: (model: SupportedChatModelId) => void;
 };
 

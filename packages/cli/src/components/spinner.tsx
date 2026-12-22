@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTheme } from "../provider/theme";
-import { Mode } from "@codzycode/database/enums";
+import { Mode, type ModeType } from "@codzycode/shared";
 
 const FRAMES = [
   "▰▱▱▱▱▱▱",
@@ -16,7 +16,7 @@ const FRAMES = [
 const INTERVAL = 80;
 
 type Props = {
-  mode?: Mode;
+  mode?: ModeType;
 };
 
 export function Spinner({ mode = Mode.BUILD }: Props) {
