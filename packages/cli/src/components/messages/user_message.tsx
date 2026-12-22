@@ -1,10 +1,10 @@
-import { Mode } from "@codzycode/database/enums";
+import { Mode, type ModeType } from "@codzycode/shared";
 import { useTheme } from "../../provider/theme";
 import { EmptyBorder } from "../Border";
 
 type Props = {
   message: string;
-  mode: Mode;
+  mode: ModeType;
 };
 
 export function UserMessage({ message, mode }: Props) {

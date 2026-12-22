@@ -7,19 +7,10 @@ import { ErrorMessage } from "../components/messages/error_message";
 import { BotMessage } from "../components/messages/bot_message";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { useToast } from "../provider/toast";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { getErrorMessage } from "../../lib/http_errors";
-import {
-  useChat,
-  type ClientMessagePart,
-  type Message,
-} from "../hooks/useChat";
-import {
-  messagePartsSchema,
-  type SupportedChatModelId,
-} from "@codzycode/shared";
-import prettyMilliseconds from "pretty-ms";
-import { MessageStatus } from "@codzycode/database";
+import { useChat, type Message } from "../hooks/useChat";
+import { type ModeType, type SupportedChatModelId } from "@codzycode/shared";
 import { useKeyboardLayer } from "../provider/keyboard-layer";
 import { useKeyboard } from "@opentui/react";
 import { usePromptConfig } from "../provider/promptConfig";
@@ -33,107 +24,90 @@ const sessionLocationSchema = z.object({
   session: z.custom<SessionData>(
     (val) => val != null && typeof val === "object" && "id" in val,
   ),
+  initialPrompt: z
+    .object({
+      message: z.string(),
+      mode: z.custom<ModeType>(),
+      model: z.custom<SupportedChatModelId>(),
+    })
+    .optional(),
 });
-
-function mapDbMessages(dbMessages: SessionData["messages"]): Message[] {
-  return dbMessages.map((m): Message => {
-    if (m.role === "ERROR") {
-      return { id: m.id, role: "error", content: m.content };
-    }
-    if (m.role === "USER") {
-      return {
-        id: m.id,
-        role: "user",
-        content: m.content,
-        mode: m.mode,
-        model: m.model as SupportedChatModelId,
-      };
-    }
-
-    const parsedParts =
-      m.parts == null ? null : messagePartsSchema.safeParse(m.parts);
-    const parts: ClientMessagePart[] = parsedParts?.success
-      ? parsedParts.data.map((p) =>
-          p.type === "tool-call" ? { ...p, status: "done" } : p,
-        )
-      : [];
-    return {
-      id: m.id,
-      role: "assistant",
-      content: m.content,
-      mode: m.mode,
-      model: m.model as SupportedChatModelId,
-      parts,
-      ...(m.duration != null
-        ? { duration: prettyMilliseconds(m.duration * 1000) }
-        : {}),
-      interrupted: m.status === MessageStatus.INTERRUPTED,
-    };
-  });
-}
 
 function ChatMessage({ msg }: { msg: Message }) {
   if (msg.role === "user") {
-    return <UserMessage message={msg.content} mode={msg.mode} />;
-  }
-
-  if (msg.role === "error") {
-    return <ErrorMessage message={msg.content} />;
+    const text = msg.parts
+      .filter((p) => p.type === "text")
+      .map((p) => p.text)
+      .join("");
+    return <UserMessage message={text} mode={msg.metadata?.mode ?? "BUILD"} />;
   }
 
   return (
     <BotMessage
       parts={msg.parts}
-      mode={msg.mode}
-      model={msg.model}
-      duration={msg.duration}
+      mode={msg.metadata?.mode ?? "BUILD"}
+      durationMs={msg.metadata?.durationMs}
+      model={msg.metadata?.model ?? "unknown"}
       streaming={false}
-      interrupted={msg.interrupted}
     />
   );
 }
 
-function SessionChat({ session }: { session: SessionData }) {
-  const [initialMessages] = useState(() => mapDbMessages(session.messages));
+function SessionChat({
+  session,
+  initialPrompt,
+}: {
+  session: SessionData;
+  initialPrompt?: {
+    message: string;
+    mode: ModeType;
+    model: SupportedChatModelId;
+  };
+}) {
+  const [initialMessages] = useState(
+    () => session.messages as unknown as Message[],
+  );
   const { mode, model } = usePromptConfig();
   const { isTopLayer } = useKeyboardLayer();
-  const { messages, streaming, submit, abort, interrupt } = useChat(
+  const { messages, status, submit, abort, interrupt, error } = useChat(
     session.id,
     initialMessages,
   );
+  const hasSubmittedInitialPromptRef = useRef(false);
 
   useEffect(() => {
-    return () => abort();
+    return () => {
+      void abort();
+    };
   }, [abort]);
 
   useKeyboard((key) => {
-    if (
-      key.name === "escape" &&
-      isTopLayer("base") &&
-      streaming.status === "streaming"
-    ) {
+    if (key.name === "escape" && isTopLayer("base") && status === "streaming") {
       key.preventDefault();
       interrupt();
     }
   });
 
+  useEffect(() => {
+    if (!initialPrompt || hasSubmittedInitialPromptRef.current) return;
+    hasSubmittedInitialPromptRef.current = true;
+    void submit({
+      userText: initialPrompt.message,
+      mode: initialPrompt.mode,
+      model: initialPrompt.model,
+    });
+  }, [initialPrompt, submit]);
+
   return (
     <SessionShell
       onSubmit={(text) => submit({ userText: text, mode, model })}
-      loading={streaming.status === "streaming"}
-      interruptable={streaming.status === "streaming"}
+      loading={status === "submitted" || status === "streaming"}
+      interruptable={status === "submitted" || status === "streaming"}
     >
       {messages.map((msg) => (
         <ChatMessage key={msg.id} msg={msg} />
       ))}
-      {streaming.status === "streaming" && streaming.parts.length > 0 && (
-        <BotMessage
-          parts={streaming.parts}
-          model={streaming.model}
-          mode={streaming.mode}
-          streaming
-        />
-      )}
+      {error && <ErrorMessage message={error.message} />}
     </SessionShell>
   );
 }
@@ -146,13 +120,15 @@ export function Session() {
 
   const prefetched = useMemo(() => {
     const parsed = sessionLocationSchema.safeParse(location.state);
-    return parsed.success ? parsed.data.session : null;
+    return parsed.success ? parsed.data : null;
   }, [location.state]);
 
-  const [session, setSession] = useState<SessionData | null>(prefetched);
+  const [session, setSession] = useState<SessionData | null>(
+    prefetched?.session ?? null,
+  );
 
   useEffect(() => {
-    if (prefetched) return;
+    if (prefetched?.session) return;
 
     setSession(null);
 
@@ -190,5 +166,11 @@ export function Session() {
     return <SessionShell onSubmit={() => {}} inputDisabled loading />;
   }
 
-  return <SessionChat key={session.id} session={session} />;
+  return (
+    <SessionChat
+      key={session.id}
+      session={session}
+      initialPrompt={prefetched?.initialPrompt}
+    />
+  );
 }

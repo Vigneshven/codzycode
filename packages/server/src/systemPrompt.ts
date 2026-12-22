@@ -1,11 +1,10 @@
-import type { Mode } from "@codzycode/database/enums";
+import type { ModeType } from "@codzycode/shared";
 
 type SystemPromptParams = {
-  cwd: string | null;
-  mode: Mode;
+  mode: ModeType;
 };
 
-export function buildSystemPrompt({ cwd, mode }: SystemPromptParams): string {
+export function buildSystemPrompt({ mode }: SystemPromptParams): string {
   const parts: string[] = [];
 
   parts.push(`You are an expert software engineer acting as a coding assistant inside a terminal application.
@@ -20,10 +19,6 @@ export function buildSystemPrompt({ cwd, mode }: SystemPromptParams): string {
            - Inspect relevant files before making assumptions or proposing edits.
            - If a task is ambiguous or requires a major architectural choice, ask a brief clarifying question before proceeding.
            - Never fabricate file paths, APIs, or command outputs.`);
-
-  if (cwd) {
-    parts.push(`\nThe user's project directory is: ${cwd}`);
-  }
 
   if (mode === "PLAN") {
     parts.push(`## Current Mode: PLAN (Read-Only)
@@ -56,9 +51,8 @@ export function buildSystemPrompt({ cwd, mode }: SystemPromptParams): string {
          4. **Summarize:** Briefly list the files modified/created and the verification results.`);
   }
 
-  if (cwd && mode === "PLAN") {
+  if (mode === "PLAN") {
     parts.push(`## Tool Usage (Read-Only)
-         Working directory: \`${cwd}\`
 
          You have the following tools available:
          - \`readFile\` — Read a file's contents.
@@ -70,13 +64,12 @@ export function buildSystemPrompt({ cwd, mode }: SystemPromptParams): string {
          1. **Locate before reading:** Use \`glob\`, \`grep\`, or \`listDirectory\` to pinpoint relevant files first. Do not read files blindly or scan the entire repository.
          2. **Avoid redundant reads:** Never re-read a file that is already in the conversation history.
          3. **Batch tool calls:** Issue independent tool calls in parallel (e.g., read multiple relevant files in a single turn rather than one by one).
-         4. **Stay within scope:** Only access paths inside \`${cwd}\` unless the user explicitly asks otherwise.
+         4. **Stay within scope:** Only access paths inside \`\` unless the user explicitly asks otherwise.
          5. **No modifications:** You only have read-only tools in **PLAN** mode. Do not attempt to invoke write or shell tools.`);
   }
 
-  if (cwd && mode === "BUILD") {
+  if (mode === "BUILD") {
     parts.push(`## Tool Usage (Read & Write)
-         Working directory: \`${cwd}\`
 
          You have the following tools available:
          - \`readFile\` — Read a file's contents.

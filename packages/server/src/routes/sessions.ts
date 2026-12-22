@@ -2,22 +2,11 @@ import z from "zod";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { db } from "@codzycode/database/client";
-import { Role, Mode, MessageStatus } from "@codzycode/database/enums";
 import type { AuthenticatedEnv } from "../middleware/requireAuth";
-import { isSupportedChatModel } from "./lib/models";
 import { requireCreditsBalance } from "../middleware/requireCreditsBalance";
 
 const createSessionSchema = z.object({
   title: z.string(),
-  cwd: z.string().optional(),
-  initialMessage: z
-    .object({
-      role: z.enum(Role),
-      content: z.string(),
-      mode: z.enum(Mode),
-      model: z.string().refine(isSupportedChatModel, "Unsupported model"),
-    })
-    .optional(),
 });
 
 const createSessionValidator = zValidator(
@@ -50,9 +39,6 @@ const app = new Hono<AuthenticatedEnv>()
 
     const session = await db.session.findUnique({
       where: { id, userId },
-      include: {
-        messages: { orderBy: { createdAt: "asc" } },
-      },
     });
 
     if (!session) {
@@ -62,22 +48,13 @@ const app = new Hono<AuthenticatedEnv>()
   })
   .post("/", requireCreditsBalance, createSessionValidator, async (c) => {
     const userId = c.get("userId");
-    const { initialMessage, ...data } = c.req.valid("json");
+    const data = c.req.valid("json");
 
     const session = await db.session.create({
       data: {
         ...data,
         userId,
-        ...(initialMessage && {
-          messages: {
-            create: {
-              ...initialMessage,
-              status: MessageStatus.COMPLETE,
-            },
-          },
-        }),
       },
-      include: { messages: true },
     });
     return c.json(session, 201);
   });

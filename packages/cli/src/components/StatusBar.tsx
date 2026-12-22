@@ -1,7 +1,7 @@
 import { TextAttributes } from "@opentui/core";
 import { useTheme } from "../provider/theme";
 import { usePromptConfig } from "../provider/promptConfig";
-import { Mode } from "@codzycode/database/enums";
+import { Mode } from "@codzycode/shared";
 import { findSupportedChatModel } from "@codzycode/shared";
 
 export function StatusBar() {
