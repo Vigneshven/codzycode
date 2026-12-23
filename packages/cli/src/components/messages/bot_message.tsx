@@ -147,7 +147,7 @@ export function BotMessage({
               ›
             </text>
             <text attributes={TextAttributes.DIM}>{model}</text>
-            {durationMs != null && (
+            {!streaming && durationMs != null && (
               <>
                 <text attributes={TextAttributes.DIM} fg={colors.dimSeparator}>
                   ›

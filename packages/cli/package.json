@@ -3,8 +3,12 @@
   "module": "src/index.tsx",
   "type": "module",
   "private": true,
+  "bin": {
+    "codzycode": "./bin/codzycode"
+  },
   "scripts": {
     "dev": "bun run --watch src/index.tsx",
+    "build": "bun build src/index.tsx --outdir dist --target bun --external @opentui/core --external @opentui/core-darwin-x64 --external @opentui/core-darwin-arm64 --external @opentui/core-linux-x64 --external @opentui/core-linux-x64-musl --external @opentui/core-linux-arm64 --external @opentui/core-linux-arm64-musl --external @opentui/core-win32-x64 --external @opentui/core-win32-arm64",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

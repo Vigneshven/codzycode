@@ -4,9 +4,15 @@
   "workspaces": {
     "": {
       "name": "codzycode",
+      "dependencies": {
+        "dotenv": "^18.0.10",
+      },
     },
     "packages/cli": {
       "name": "@codzycode/cli",
+      "bin": {
+        "codzycode": "./bin/codzycode",
+      },
       "dependencies": {
         "@ai-sdk/react": "^4.0.213",
         "@codzycode/shared": "workspace:*",

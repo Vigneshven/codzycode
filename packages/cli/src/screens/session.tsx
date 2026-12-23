@@ -33,7 +33,13 @@ const sessionLocationSchema = z.object({
     .optional(),
 });
 
-function ChatMessage({ msg }: { msg: Message }) {
+function ChatMessage({ 
+  msg, 
+  isStreaming 
+}: { 
+  msg: Message; 
+  isStreaming: boolean 
+}) {
   if (msg.role === "user") {
     const text = msg.parts
       .filter((p) => p.type === "text")
@@ -48,7 +54,7 @@ function ChatMessage({ msg }: { msg: Message }) {
       mode={msg.metadata?.mode ?? "BUILD"}
       durationMs={msg.metadata?.durationMs}
       model={msg.metadata?.model ?? "unknown"}
-      streaming={false}
+      streaming={isStreaming}
     />
   );
 }
@@ -105,7 +111,11 @@ function SessionChat({
       interruptable={status === "submitted" || status === "streaming"}
     >
       {messages.map((msg) => (
-        <ChatMessage key={msg.id} msg={msg} />
+        <ChatMessage
+          key={msg.id}
+          msg={msg}
+          isStreaming={status === "streaming" && msg.id === messages[messages.length - 1].id}
+        />
       ))}
       {error && <ErrorMessage message={error.message} />}
     </SessionShell>
