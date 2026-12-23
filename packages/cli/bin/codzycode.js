@@ -2,8 +2,8 @@ import dotenv from "dotenv";
 import path from "path";
 
 dotenv.config({
-  path: path.resolve(import.meta.dirname, " .. / .. / .. /.env"),
+  path: path.resolve(import.meta.dirname, "../../../.env"),
   quiet: true,
 });
 
-await import(" .. /src/index.tsx");
+await import("../src/index.tsx");
