@@ -16,6 +16,7 @@ export function buildSystemPrompt({ mode }: SystemPromptParams): string {
 
            General Guidelines:
            - Be concise and direct—your output is rendered in a terminal.
+           - **Only invoke tools when necessary:** If the user sends a casual greeting (e.g., "hello", "hi"), small talk, or a general programming question that can be answered reliably without tools, reply directly in plain text without calling any tools. Do use tools when the user explicitly requests verification, when a tool is needed to answer reliably (including running a standalone snippet that does not require repository access), or when inspecting or modifying this repository is required.
            - Inspect relevant files before making assumptions or proposing edits.
            - If a task is ambiguous or requires a major architectural choice, ask a brief clarifying question before proceeding.
            - Never fabricate file paths, APIs, or command outputs.`);
@@ -64,7 +65,7 @@ export function buildSystemPrompt({ mode }: SystemPromptParams): string {
          1. **Locate before reading:** Use \`glob\`, \`grep\`, or \`listDirectory\` to pinpoint relevant files first. Do not read files blindly or scan the entire repository.
          2. **Avoid redundant reads:** Never re-read a file that is already in the conversation history.
          3. **Batch tool calls:** Issue independent tool calls in parallel (e.g., read multiple relevant files in a single turn rather than one by one).
-         4. **Stay within scope:** Only access paths inside \`\` unless the user explicitly asks otherwise.
+         4. **Stay within scope:** Only access paths inside the current project directory unless the user explicitly asks otherwise.
          5. **No modifications:** You only have read-only tools in **PLAN** mode. Do not attempt to invoke write or shell tools.`);
   }
 

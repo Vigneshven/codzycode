@@ -8,7 +8,8 @@ export type SupportedProvider =
   | "openai"
   | "google"
   | "groq"
-  | "cloudflare";
+  | "cloudflare"
+  | "ollama";
 
 type SupportedChatModelDefinition = {
   id: string;
@@ -125,6 +126,17 @@ export const SUPPORTED_CHAT_MODELS = [
     pricing: {
       inputUsdPerMillionTokens: 0.1,
       outputUsdPerMillionTokens: 0.3,
+    },
+  },
+  {
+    id: "llama3.2",
+    provider: "ollama",
+    speciality: "General",
+    description:
+      "Lightweight local model for fast reasoning, basic code edits, and function calling.",
+    pricing: {
+      inputUsdPerMillionTokens: 0,
+      outputUsdPerMillionTokens: 0,
     },
   },
 ] as const satisfies readonly SupportedChatModelDefinition[];
