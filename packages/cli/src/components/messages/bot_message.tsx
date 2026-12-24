@@ -81,7 +81,7 @@ function splitTextBlocks(text: string): TextBlock[] {
 
   while (i < lines.length) {
     const line = lines[i] ?? "";
-    const fence = line.match(/^```(\w+)?\s*$/);
+    const fence = line.match(/^```([^\s`]*)\s*$/);
     if (!fence) {
       textBuf.push(line);
       i++;
@@ -146,11 +146,11 @@ function TextContent({ text }: { text: string }) {
                 );
               }
 
-              const bullet = line.match(/^\s*[-*]\s+(.*)$/);
-              if (bullet) return <text key={j}>{`• ${bullet[1]}`}</text>;
+              const bullet = line.match(/^(\s*)[-*]\s+(.*)$/);
+              if (bullet) return <text key={j}>{`${bullet[1]}• ${bullet[2]}`}</text>;
 
-              const num = line.match(/^\s*(\d+)\.\s+(.*)$/);
-              if (num) return <text key={j}>{`${num[1]}. ${num[2]}`}</text>;
+              const num = line.match(/^(\s*)(\d+)\.\s+(.*)$/);
+              if (num) return <text key={j}>{`${num[1]}${num[2]}. ${num[3]}`}</text>;
 
               return <text key={j}>{line}</text>;
             })}
