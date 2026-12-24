@@ -10,10 +10,17 @@ import {
 } from "@codzycode/shared";
 import type { ProviderOptions } from "@ai-sdk/provider-utils";
 import type { LanguageModel } from "ai";
+import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 
 const cloudflare = createOpenAI({
   apiKey: process.env.CLOUDFLARE_API_TOKEN,
   baseURL: `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/v1`,
+});
+
+const ollama = createOpenAICompatible({
+  name: "ollama",
+  baseURL: process.env.OLLAMA_BASE_URL ?? "http://127.0.0.1:11434/v1",
+  apiKey: "ollama",
 });
 
 type AnthropicModelId = Extract<
@@ -32,6 +39,8 @@ type CloudflareModelId = Extract<
   SupportedChatModel,
   { provider: "cloudflare" }
 >["id"];
+
+type OllamaModelId = Extract<SupportedChatModel, { provider: "ollama" }>["id"];
 
 export type ResolvedModel = {
   model: LanguageModel;
@@ -113,6 +122,11 @@ const CLOUDFLARE_PROVIDER_OPTIONS: Partial<
   "@cf/google/gemma-4-26b-a4b-it": {},
 };
 
+const OLLAMA_PROVIDER_OPTIONS: Partial<Record<OllamaModelId, ProviderOptions>> =
+  {
+    "llama3.2": {},
+  };
+
 function assertUnsupportedProvider(provider: never): never {
   throw new Error(`Unsupported provider: ${provider}`);
 }
@@ -153,6 +167,15 @@ function resolveCloudflareModel(modelId: CloudflareModelId): ResolvedModel {
   };
 }
 
+function resolveOllamaModel(modelId: OllamaModelId): ResolvedModel {
+  return {
+    model: ollama.chatModel(modelId),
+    provider: "ollama",
+    modelId,
+    providerOptions: OLLAMA_PROVIDER_OPTIONS[modelId],
+  };
+}
+
 function resolveSupportedChatModel(model: SupportedChatModel): ResolvedModel {
   const provider = model.provider;
 
@@ -165,6 +188,8 @@ function resolveSupportedChatModel(model: SupportedChatModel): ResolvedModel {
       return resolveGroqModel(model.id);
     case "cloudflare":
       return resolveCloudflareModel(model.id);
+    case "ollama":
+      return resolveOllamaModel(model.id);
     default:
       return assertUnsupportedProvider(provider);
   }
